@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: alertas-vencimento
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/alertas_vencimento
+    username: alertas
+    password: alertas
+
+  jpa:
+    hibernate:
+      ddl-auto: none # as tabelas vêm do schema.sql
+    open-in-view: false
+
+  sql:
+    init:
+      mode: always # roda schema.sql e data.sql a cada start (a demo sempre começa do zero)
+      encoding: UTF-8 # sem isso, no Windows os acentos do data.sql quebram
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        default-requeue-rejected: false # depois das tentativas, não volta para a fila principal
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2.0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: alertas-postgres
+    environment:
+      POSTGRES_DB: alertas_vencimento
+      POSTGRES_USER: alertas
+      POSTGRES_PASSWORD: alertas
+    ports:
+      - "5432:5432"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: alertas-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP (usado pelo back-end)
+      - "15672:15672" # painel de administração (guest/guest)
