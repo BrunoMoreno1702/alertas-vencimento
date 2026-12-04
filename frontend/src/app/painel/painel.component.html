@@ -1,0 +1,62 @@
+<header>
+  <h1>Alertas de Vencimento</h1>
+  <button type="button" (click)="verificar()" [disabled]="ocupado()">Verificar vencimentos</button>
+</header>
+
+@if (mensagem()) {
+  <p class="mensagem">{{ mensagem() }}</p>
+}
+
+<section>
+  <h2>Contas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Descrição</th>
+        <th>Valor</th>
+        <th>Vencimento</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (conta of contas(); track conta.id) {
+        @let status = conta.status | statusLabel;
+        <tr>
+          <td>{{ conta.descricao }}</td>
+          <td>{{ conta.valor | currency: 'BRL' }}</td>
+          <!-- 'UTC' evita que "2026-12-05" vire 04/12 por causa do fuso horário -->
+          <td>{{ conta.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+          <td><span class="badge" [class]="status.classe">{{ status.texto }}</span></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Notificações</h2>
+  @for (notificacao of notificacoes(); track notificacao.id) {
+    <div class="item">
+      <span>{{ notificacao.mensagem }}</span>
+      <small>{{ notificacao.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+    </div>
+  } @empty {
+    <p class="vazio">Nenhuma notificação ainda. Clique em "Verificar vencimentos".</p>
+  }
+</section>
+
+<section>
+  <h2>Falhas</h2>
+  @for (falha of falhas(); track falha.id) {
+    <div class="item falha">
+      <div>
+        <strong>{{ nomeDaConta(falha.contaId) }}</strong>
+        <span>{{ falha.erro }}</span>
+        <small>{{ falha.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+      </div>
+      <button type="button" (click)="reprocessar(falha)" [disabled]="ocupado()">Reprocessar</button>
+    </div>
+  } @empty {
+    <p class="vazio">Nenhuma falha 🎉</p>
+  }
+</section>
